@@ -110,6 +110,10 @@ Optional:
         - container_port (optional)
         - port (optional)
         - registry_arn (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - update (optional)
     - volume_configuration (block):
         - managed_ebs_volume (required, block):
             - encrypted (optional)
@@ -135,27 +139,27 @@ EOT
 
   type = map(object({
     name                               = string
-    task_definition                    = optional(string)
-    tags_all                           = optional(map(string))
-    tags                               = optional(map(string))
-    sigint_rollback                    = optional(bool)
-    scheduling_strategy                = optional(string)
-    region                             = optional(string)
-    propagate_tags                     = optional(string)
-    platform_version                   = optional(string)
-    launch_type                        = optional(string)
-    triggers                           = optional(map(string))
-    iam_role                           = optional(string)
-    force_new_deployment               = optional(bool)
-    force_delete                       = optional(bool)
-    enable_execute_command             = optional(bool)
-    enable_ecs_managed_tags            = optional(bool)
-    desired_count                      = optional(number)
-    deployment_minimum_healthy_percent = optional(number)
-    deployment_maximum_percent         = optional(number)
-    cluster                            = optional(string)
     availability_zone_rebalancing      = optional(string)
+    cluster                            = optional(string)
+    deployment_maximum_percent         = optional(number)
+    deployment_minimum_healthy_percent = optional(number)
+    desired_count                      = optional(number)
+    enable_ecs_managed_tags            = optional(bool)
+    enable_execute_command             = optional(bool)
+    force_delete                       = optional(bool)
+    force_new_deployment               = optional(bool)
     health_check_grace_period_seconds  = optional(number)
+    iam_role                           = optional(string)
+    launch_type                        = optional(string)
+    platform_version                   = optional(string)
+    propagate_tags                     = optional(string)
+    region                             = optional(string)
+    scheduling_strategy                = optional(string)
+    sigint_rollback                    = optional(bool)
+    tags                               = optional(map(string))
+    tags_all                           = optional(map(string))
+    task_definition                    = optional(string)
+    triggers                           = optional(map(string))
     wait_for_steady_state              = optional(bool)
     alarms = optional(object({
       alarm_names = set(string)
@@ -267,6 +271,11 @@ EOT
       port           = optional(number)
       registry_arn   = string
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      update = optional(string)
+    }))
     volume_configuration = optional(object({
       managed_ebs_volume = object({
         encrypted        = optional(bool)
@@ -328,6 +337,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.ecs_services : (
+        v.health_check_grace_period_seconds == null || (v.health_check_grace_period_seconds >= 0 && v.health_check_grace_period_seconds <= 2147483647)
+      )
+    ])
+    error_message = "must be between 0 and 2147483647"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.ecs_services : (
         v.load_balancer == null || alltrue([for item in v.load_balancer : (item.container_port >= 0 && item.container_port <= 65536)])
       )
     ])
@@ -349,6 +366,14 @@ EOT
     ])
     error_message = "must be between 0 and 65536"
   }
-  # Note: 44 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.ecs_services : (
+        v.vpc_lattice_configurations == null || alltrue([for item in v.vpc_lattice_configurations : ((length(item.port_name) >= 1 && length(item.port_name) <= 64) && (can(regex("^[0-9a-z_-]+$", item.port_name))) && (!can(regex("^-", item.port_name))))])
+      )
+    ])
+    error_message = "all of: must be between 1 and 64 characters; must contain only lowercase letters, numbers, underscores and hyphens; cannot begin with a hyphen"
+  }
+  # Note: 42 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

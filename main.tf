@@ -2,27 +2,27 @@ resource "aws_ecs_service" "ecs_services" {
   for_each = var.ecs_services
 
   name                               = each.value.name
-  task_definition                    = each.value.task_definition
-  tags_all                           = each.value.tags_all
-  tags                               = each.value.tags
-  sigint_rollback                    = each.value.sigint_rollback
-  scheduling_strategy                = each.value.scheduling_strategy
-  region                             = each.value.region
-  propagate_tags                     = each.value.propagate_tags
-  platform_version                   = each.value.platform_version
-  launch_type                        = each.value.launch_type
-  triggers                           = each.value.triggers
-  iam_role                           = each.value.iam_role
-  force_new_deployment               = each.value.force_new_deployment
-  force_delete                       = each.value.force_delete
-  enable_execute_command             = each.value.enable_execute_command
-  enable_ecs_managed_tags            = each.value.enable_ecs_managed_tags
-  desired_count                      = each.value.desired_count
-  deployment_minimum_healthy_percent = each.value.deployment_minimum_healthy_percent
-  deployment_maximum_percent         = each.value.deployment_maximum_percent
-  cluster                            = each.value.cluster
   availability_zone_rebalancing      = each.value.availability_zone_rebalancing
+  cluster                            = each.value.cluster
+  deployment_maximum_percent         = each.value.deployment_maximum_percent
+  deployment_minimum_healthy_percent = each.value.deployment_minimum_healthy_percent
+  desired_count                      = each.value.desired_count
+  enable_ecs_managed_tags            = each.value.enable_ecs_managed_tags
+  enable_execute_command             = each.value.enable_execute_command
+  force_delete                       = each.value.force_delete
+  force_new_deployment               = each.value.force_new_deployment
   health_check_grace_period_seconds  = each.value.health_check_grace_period_seconds
+  iam_role                           = each.value.iam_role
+  launch_type                        = each.value.launch_type
+  platform_version                   = each.value.platform_version
+  propagate_tags                     = each.value.propagate_tags
+  region                             = each.value.region
+  scheduling_strategy                = each.value.scheduling_strategy
+  sigint_rollback                    = each.value.sigint_rollback
+  tags                               = each.value.tags
+  tags_all                           = each.value.tags_all
+  task_definition                    = each.value.task_definition
+  triggers                           = each.value.triggers
   wait_for_steady_state              = each.value.wait_for_steady_state
 
   dynamic "alarms" {
@@ -215,6 +215,15 @@ resource "aws_ecs_service" "ecs_services" {
       container_port = service_registries.value.container_port
       port           = service_registries.value.port
       registry_arn   = service_registries.value.registry_arn
+    }
+  }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      update = timeouts.value.update
     }
   }
 
