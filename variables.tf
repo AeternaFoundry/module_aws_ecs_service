@@ -44,9 +44,13 @@ Optional:
             - canary_percent (optional)
         - lifecycle_hook (optional, block):
             - hook_details (optional)
-            - hook_target_arn (required)
+            - hook_target_arn (optional)
             - lifecycle_stages (required)
-            - role_arn (required)
+            - role_arn (optional)
+            - target_type (optional)
+            - timeout_configuration (optional, block):
+                - action (optional)
+                - timeout_in_minutes (optional)
         - linear_configuration (optional, block):
             - step_bake_time_in_minutes (optional)
             - step_percent (optional)
@@ -183,9 +187,14 @@ EOT
       }))
       lifecycle_hook = optional(list(object({
         hook_details     = optional(string)
-        hook_target_arn  = string
+        hook_target_arn  = optional(string)
         lifecycle_stages = list(string)
-        role_arn         = string
+        role_arn         = optional(string)
+        target_type      = optional(string)
+        timeout_configuration = optional(object({
+          action             = optional(string)
+          timeout_in_minutes = optional(string)
+        }))
       })))
       linear_configuration = optional(object({
         step_bake_time_in_minutes = optional(string)
@@ -374,6 +383,6 @@ EOT
     ])
     error_message = "all of: must be between 1 and 64 characters; must contain only lowercase letters, numbers, underscores and hyphens; cannot begin with a hyphen"
   }
-  # Note: 42 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 45 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

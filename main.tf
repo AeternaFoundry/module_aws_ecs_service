@@ -69,6 +69,14 @@ resource "aws_ecs_service" "ecs_services" {
           hook_target_arn  = lifecycle_hook.value.hook_target_arn
           lifecycle_stages = lifecycle_hook.value.lifecycle_stages
           role_arn         = lifecycle_hook.value.role_arn
+          target_type      = lifecycle_hook.value.target_type
+          dynamic "timeout_configuration" {
+            for_each = lifecycle_hook.value.timeout_configuration != null ? [lifecycle_hook.value.timeout_configuration] : []
+            content {
+              action             = timeout_configuration.value.action
+              timeout_in_minutes = timeout_configuration.value.timeout_in_minutes
+            }
+          }
         }
       }
       dynamic "linear_configuration" {
